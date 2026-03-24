@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashlight Control</title>
+<style>
+body{
+  background:black;
+  color:white;
+  text-align:center;
+  font-family:sans-serif;
+}
+button{
+  padding:15px 30px;
+  font-size:20px;
+  margin:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Flashlight Control</h1>
+
+<button onclick="turnOn()">ON</button>
+<button onclick="turnOff()">OFF</button>
+
+<script>
+let track;
+
+async function turnOn(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+    track = stream.getVideoTracks()[0];
+
+    const capabilities = track.getCapabilities();
+    if(capabilities.torch){
+      await track.applyConstraints({
+        advanced: [{ torch: true }]
+      });
+    } else {
+      alert("Torch not supported on this device");
+    }
+
+  }catch(e){
+    alert("Error: " + e);
+  }
+}
+
+function turnOff(){
+  if(track){
+    track.stop();
+  }
+}
+</script>
+
+</body>
+</html>
